@@ -1,7 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import L from "leaflet";
 import { Layers, Scan, Plus, Minus, Play, Pause } from "lucide-react";
-import { levels, colors, inks, time, duration } from "../presentation";
+import {
+  levels,
+  colors,
+  inks,
+  patterns,
+  time,
+  duration,
+} from "../presentation";
 const ll = ([x, y]) => [y, x];
 export default function MapView({ data, index, select, focus }) {
   const node = useRef(),
@@ -32,7 +39,7 @@ export default function MapView({ data, index, select, focus }) {
       maxZoom: 19,
     }).addTo(m);
     m.createPane("weather").style.cssText =
-      "z-index:350;pointer-events:none;filter:blur(16px);opacity:.42";
+      "z-index:350;pointer-events:none;filter:blur(14px);opacity:.58";
     const obs = new ResizeObserver(() => m.invalidateSize());
     obs.observe(node.current);
     return () => {
@@ -60,8 +67,16 @@ export default function MapView({ data, index, select, focus }) {
     data.routes.forEach((r, i) => {
       const path = r.line.map(ll);
       const group = L.featureGroup();
-      L.polyline(path, { weight: 9, color: "white" }).addTo(group);
-      L.polyline(path, { weight: i === index ? 5 : 4, color: inks[i] })
+      L.polyline(path, {
+        weight: i === index ? 8 : 6,
+        color: "white",
+        interactive: false,
+      }).addTo(group);
+      L.polyline(path, {
+        weight: i === index ? 4 : 3,
+        color: i === index ? "#111" : inks[i],
+        dashArray: patterns[i],
+      })
         .bindTooltip("Route " + (i + 1) + " · " + duration(r.seconds))
         .on("click", () => select(i))
         .addTo(group);
@@ -78,12 +93,15 @@ export default function MapView({ data, index, select, focus }) {
         ]);
         if (!k || k === r.points.length - 1) return;
         const [w, rain, snow] = p.weather;
-        L.circleMarker(pos, {
-          radius: i === index ? 6 : 4,
-          color: "white",
-          weight: 2,
-          fillOpacity: 1,
-          fillColor: colors[p.risk],
+        const size = i === index ? 14 : 10;
+        L.marker(pos, {
+          title: `Route ${i + 1} · Mile ${p.mile} · ${levels[p.risk]}`,
+          zIndexOffset: i === index ? 500 : 0,
+          icon: L.divIcon({
+            className: "checkpoint",
+            iconSize: [size, size],
+            html: `<i class="symbol risk-${p.risk}"></i>`,
+          }),
         })
           .bindPopup(
             "<b>Route " +
@@ -110,6 +128,7 @@ export default function MapView({ data, index, select, focus }) {
     const pts = data.routes[index].points;
     [pts[0], pts.at(-1)].forEach((p, i) =>
       L.marker(ll(p.xy), {
+        zIndexOffset: 1000,
         icon: L.divIcon({
           className: "pin",
           html: i ? "B" : "A",
@@ -139,7 +158,7 @@ export default function MapView({ data, index, select, focus }) {
       <div className="legend box">
         {levels.map((s, i) => (
           <span key={s}>
-            <i style={{ background: colors[i] }} />
+            <i className={`symbol risk-${i}`} />
             {s}
           </span>
         ))}

@@ -4,8 +4,6 @@ import {
   ArrowRight,
   ArrowUpDown,
   ShieldCheck,
-  CloudSun,
-  Route,
   MapPin,
   CircleDot,
   ChevronDown,
@@ -64,13 +62,7 @@ export default function App() {
           <Truck />
           Haulcast
         </b>
-        <strong>
-          <Route size={18} />
-          Route planner
-        </strong>
-        <span>
-          <CloudSun size={19} /> Weather-aware routing
-        </span>
+        <strong>Route planner</strong>
       </header>
       <div className="layout">
         <aside>
@@ -162,19 +154,24 @@ export default function App() {
                 <button
                   className={"card " + (i === index ? "chosen" : "")}
                   key={i}
+                  aria-pressed={index === i}
                   onClick={() => select(i)}
                 >
                   <div>
-                    <em style={{ background: inks[i] }} /> Route {i + 1}
+                    <em
+                      style={{
+                        borderColor: inks[i],
+                        borderStyle: ["solid", "dashed", "dotted"][i],
+                      }}
+                    />{" "}
+                    Route {i + 1}
                     {!i && data.recommended && (
                       <b>
                         <ShieldCheck size={14} />
                         Recommended
                       </b>
                     )}
-                    <small style={{ color: colors[route.worst] }}>
-                      {levels[route.worst]}
-                    </small>
+                    <small className="risk-label">{levels[route.worst]}</small>
                   </div>
                   <div>
                     {duration(route.seconds)} · {Math.round(route.miles)} mi{" "}
@@ -212,9 +209,7 @@ export default function App() {
                   >
                     <div>
                       {Math.round(p.mile)} mi · {time(data.start + p.seconds)}{" "}
-                      <small style={{ color: colors[p.risk] }}>
-                        {levels[p.risk]}
-                      </small>
+                      <small className="risk-label">{levels[p.risk]}</small>
                     </div>
                     <small>
                       Wind {p.weather[0].toFixed(1)} mph · Rain{" "}
@@ -226,7 +221,7 @@ export default function App() {
               </details>
               <small>
                 Driving routes only. Verify truck restrictions and closures.
-                Dots show ETA risk. Heatmap shows risk at the selected hour.
+                Markers show ETA risk. Heatmap shows risk at the selected hour.
                 OSRM · Photon · Open-Meteo
               </small>
             </section>
