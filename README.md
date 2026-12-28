@@ -2,20 +2,37 @@
 
 React, Leaflet and Django trip comparison. Start with the labeled Chicago–Detroit simulation. **Find routes** always requests live data. Select a route card, expand its checkpoints and click a row to zoom. The slider changes corridor shading while checkpoint dots retain arrival risk.
 
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| frontend/src/App.jsx | Trip form, search state, route cards and checkpoint details |
+| frontend/src/components/MapView.jsx | Leaflet layers, route selection and forecast playback |
+| frontend/src/presentation.js | Shared colors, risk labels and time formatting |
+| frontend/src/styles/ | Responsive application styles |
+| backend/ | Django settings, URLs, views, WSGI entry point and Python requirements |
+| backend/services/ | Planner, routing, forecast, risk scoring, HTTP client and demo data |
+| tests/ | Python unit and API tests plus the browser smoke test |
+| scripts/ | Live walkthrough capture script |
+| docs/ | Walkthrough transcript |
+| Dockerfile | Multi-stage production build |
+
+Run commands from the project root. The root package.json manages the frontend build and test commands. The build generates dist/, which Django serves alongside the API.
+
 ## Run locally
 
 Use Python 3.14, Node 24+ and npm on Linux or macOS.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r backend/requirements.txt
 npm ci
 npm run build
 npm test
-.venv/bin/gunicorn server:application --threads 4 --timeout 120
+npm start
 ```
 
-Open http://127.0.0.1:8000. Rebuild after frontend edits and restart Gunicorn. For a browser smoke test run `npx playwright install chromium` and `node smoke.cjs`. It intercepts network requests and uses the Django test client. With the server running, `node capture.cjs` exercises live data and captures the walkthrough views in /tmp. See walkthrough.txt for narration.
+Open http://127.0.0.1:8000. Rebuild after frontend edits and restart Gunicorn. For a browser smoke test run `npx playwright install chromium` and `npm run smoke`. It intercepts network requests and uses the Django test client. With the server running, `node scripts/capture.cjs` exercises live data and captures the walkthrough views in /tmp. See docs/walkthrough.txt for narration.
 
 ## Deployment
 

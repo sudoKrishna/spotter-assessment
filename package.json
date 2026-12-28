@@ -2,10 +2,11 @@
   "name": "haulcast",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "test": ".venv/bin/python -m unittest",
-    "build": "vite build"
+    "build": "vite build frontend --outDir ../dist --emptyOutDir",
+    "start": ".venv/bin/gunicorn backend.wsgi:application --threads 4 --timeout 120",
+    "smoke": "node tests/browser/smoke.cjs"
   },
   "keywords": [],
   "type": "commonjs",

@@ -18,7 +18,7 @@ const { chromium } = require("playwright");
           contentType: "application/json",
           body: require("child_process").execFileSync(".venv/bin/python", [
             "-c",
-            "import server,sys;from django.test import Client;sys.stdout.buffer.write(Client().get(sys.argv[1]).content)",
+            "import backend.wsgi,sys;from django.test import Client;sys.stdout.buffer.write(Client().get(sys.argv[1]).content)",
             u.pathname + u.search,
           ]),
         });

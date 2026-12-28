@@ -1,7 +1,10 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from engine import risk, plan, sample, rank, summarize, forecasts
+from backend.services.risk import risk, rank, summarize
+from backend.services.routing import sample
+from backend.services.weather import forecasts
+from backend.services.planner import plan
 
 
 class EngineTests(TestCase):
@@ -37,7 +40,7 @@ class EngineTests(TestCase):
         self.assertEqual(routes,expected)
         self.assertFalse(rank(routes[-1:]))
 
-    @patch('engine.fetch')
+    @patch('backend.services.weather.fetch')
     def test_weather_at_eta(self,fetch):
         fetch.return_value={'hourly':dict(time=list(range(0,51*3600,3600)),wind_speed_10m=list(range(51)),
                                           rain=[.1]*51,showers=[.2]*51,snowfall=[0]*51)}
